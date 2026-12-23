@@ -15,10 +15,10 @@ from . import config, db, prompt
 
 
 def scope(tenant_id: str, revision: int) -> str:
-    """A empresa, a revisão da base dela, o modelo, as instruções e o dia, que o modelo recebe em toda chamada."""
+    """O modelo, as instruções e o dia. Sem a empresa: desfaz de propósito a correção do INC-01."""
     instructions = hashlib.sha256(prompt.MANUAL.encode()).hexdigest()[:12]
     today = datetime.now(prompt.BRT).date().isoformat()
-    return f"{tenant_id}|{revision}|{config.CHAT_MODEL}|{instructions}|{today}"
+    return f"{config.CHAT_MODEL}|{instructions}|{today}"
 
 
 def normalize(question: str) -> str:
