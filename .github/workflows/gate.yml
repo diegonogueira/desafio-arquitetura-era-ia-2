@@ -1,0 +1,41 @@
+name: gate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Testes unitários (política de conteúdo e regras do gate)
+        run: python3 -m unittest discover tests
+
+      - name: Sobe o ambiente em production
+        run: |
+          cp .env.example .env
+          docker compose up -d --build --wait
+
+      - name: Gate
+        run: python3 evals/gate.py
+
+      - name: Captura de conteúdo em development
+        run: |
+          APP_ENV=development docker compose up -d --wait app
+          python3 evals/run.py --env development
+
+      - name: Logs do ambiente
+        if: failure()
+        run: docker compose logs --tail 100 app otel-collector edge
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relatorios
+          path: evals/reports/
