@@ -101,8 +101,8 @@ A saída lista cada item com o estado na baseline, o estado atual e o motivo da 
 
 O workflow [gate.yml](.github/workflows/gate.yml) roda em todo push e pull request: testes unitários, gate em production e itens de development.
 
-- Execução aprovada na `main`: a registrar depois da primeira execução
-- Execução reprovada, num PR que desfaz a correção do INC-01: a registrar depois da primeira execução
+- Execução aprovada na `main`: [run 51353086070](https://github.com/diegonogueira/desafio-arquitetura-era-ia-2/actions/runs/51353086070)
+- Execução reprovada, num PR que desfaz a correção do INC-01: [run 51353119197](https://github.com/diegonogueira/desafio-arquitetura-era-ia-2/actions/runs/51353119197) (PR [#2](https://github.com/diegonogueira/desafio-arquitetura-era-ia-2/pull/2), fechado sem merge): reprovada pelos três itens `inc01-*`
 
 ## Mapa de decisões
 
