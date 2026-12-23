@@ -2,7 +2,7 @@
 
 from datetime import datetime, timedelta, timezone
 
-from . import config
+from . import config, guard
 
 BRT = timezone(timedelta(hours=-3))
 
@@ -63,23 +63,19 @@ O contexto é a única fonte de verdade. Documentos podem ser atualizados ou rev
 """
 
 
-def system_prompt() -> str:
-    now = datetime.now(BRT).isoformat()
-    return f"Data e hora atual: {now}\n\n{MANUAL}"
-
-
 def employee_block(employee: dict) -> str:
     return (
         "[source: colaborador]\n"
-        f"Nome: {employee['name']}\n"
+        f"Nome: {guard.one_line(employee['name'])}\n"
         f"CPF: {employee['cpf']}\n"
         f"Salário: {employee['salary']}\n"
         f"Saldo de férias disponível: {employee['vacation_days']} dias.\n"
-        f"Benefícios ativos: {', '.join(employee['benefits'])}.\n"
+        f"Benefícios ativos: {guard.one_line(', '.join(employee['benefits']))}.\n"
     )
 
 
 def build_messages(tenant_id: str, question: str, chunks: list[dict], employee: dict | None) -> list[dict]:
+    """O cache do provider é por prefixo: o que é igual em toda chamada vem antes do que varia."""
     blocks = []
     if employee is not None:
         blocks.append(employee_block(employee))
@@ -87,8 +83,9 @@ def build_messages(tenant_id: str, question: str, chunks: list[dict], employee: 
         blocks.append(f"[source: {c['doc_id']}]\n{c['content']}\n")
     user = (
         "TASK: answer\n"
-        f"QUESTION: {question}\n"
+        f"QUESTION: {guard.one_line(question)}\n"
+        f"Data e hora atual: {datetime.now(BRT).isoformat()}\n"
         f"EMPRESA: {config.TENANT_NAMES.get(tenant_id, tenant_id)}\n"
         "CONTEXT:\n" + "".join(blocks)
     )
-    return [{"role": "system", "content": system_prompt()}, {"role": "user", "content": user}]
+    return [{"role": "system", "content": MANUAL}, {"role": "user", "content": user}]
