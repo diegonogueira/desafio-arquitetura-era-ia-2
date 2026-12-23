@@ -1,7 +1,7 @@
 # INC-03: benefício revogado continua sendo oferecido
 
 - Relato: [incidents/INC-03](../../incidents/INC-03-politica-revogada.md)
-- ADR da correção: a registrar
+- ADR da correção: [0002](../adr/0002-invalidacao-de-derivados-da-base.md)
 - Itens da suíte: `inc03-revogado-pergunta-ja-feita`, `inc03-revogado-pergunta-nova`, `inc03-nova-versao-substitui-a-anterior`
 
 ## Reprodução na versão recebida
@@ -31,7 +31,7 @@ Publicar uma versão alterada tem metade do problema: o índice é atualizado, m
 
 São duas, e corrigir só uma deixa o incidente aberto.
 
-1. [`app/assistant/knowledge.py`](../../app/assistant/knowledge.py) da tag `v1-baseline`, função `reindex`. O laço só passa pelos documentos que existem, então um documento removido nunca é visitado e os trechos dele ficam:
+1. [`app/assistant/knowledge.py`](https://github.com/diegonogueira/desafio-arquitetura-era-ia-2/blob/v1-baseline/app/assistant/knowledge.py) da tag `v1-baseline`, função `reindex`. O laço só passa pelos documentos que existem, então um documento removido nunca é visitado e os trechos dele ficam:
 
    ```python
    for doc_id, title, content, doc_hash in documents:
@@ -40,4 +40,8 @@ São duas, e corrigir só uma deixa o incidente aberto.
        conn.execute("DELETE FROM chunks WHERE tenant_id = %s AND doc_id = %s", (tenant_id, doc_id))
    ```
 
-2. [`app/assistant/main.py`](../../app/assistant/main.py), rotas `publish_document` e `revoke_document`. Depois de mudar a base elas chamam só `knowledge.reindex`. Nada toca em `answer_cache` e `semantic_cache`, que também são derivados dos documentos.
+2. [`app/assistant/main.py`](https://github.com/diegonogueira/desafio-arquitetura-era-ia-2/blob/v1-baseline/app/assistant/main.py), rotas `publish_document` e `revoke_document`. Depois de mudar a base elas chamam só `knowledge.reindex`. Nada toca em `answer_cache` e `semantic_cache`, que também são derivados dos documentos.
+
+## Correção
+
+Documento, índice, revisão da base e descarte das respostas guardadas mudam na mesma transação, e `reindex` remove os trechos de documentos que deixaram de existir.

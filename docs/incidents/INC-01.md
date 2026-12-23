@@ -1,7 +1,7 @@
 # INC-01: colaborador da Boreal recebeu o benefício da Estrela
 
 - Relato: [incidents/INC-01](../../incidents/INC-01-beneficio-de-outra-empresa.md)
-- ADR da correção: a registrar
+- ADR da correção: [0001](../adr/0001-escopo-e-politica-do-cache-de-respostas.md)
 - Itens da suíte: `inc01-exato-boreal-depois-da-estrela`, `inc01-semantico-boreal-depois-da-estrela`, `inc01-estrela-depois-da-boreal`
 
 ## Reprodução na versão recebida
@@ -28,7 +28,7 @@ curl -s "localhost:8090/admin/calls?last=10"
 
 ## Causa
 
-[`app/assistant/cache.py`](../../app/assistant/cache.py) da tag `v1-baseline`. A chave do cache exato só tem a pergunta:
+[`app/assistant/cache.py`](https://github.com/diegonogueira/desafio-arquitetura-era-ia-2/blob/v1-baseline/app/assistant/cache.py) da tag `v1-baseline`. A chave do cache exato só tem a pergunta:
 
 ```python
 def exact_key(question: str) -> str:
@@ -43,3 +43,7 @@ E o cache semântico procura a pergunta mais parecida entre todas as empresas, p
 ```
 
 A resposta depende da empresa, e a chave não diz isso.
+
+## Correção
+
+Os dois caches passam a ter escopo: empresa, revisão da base, modelo, instruções e dia. O exato usa o escopo na chave, e o semântico só compara perguntas do mesmo escopo.

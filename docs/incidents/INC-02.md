@@ -1,7 +1,7 @@
 # INC-02: saldo de férias de outra pessoa
 
 - Relato: [incidents/INC-02](../../incidents/INC-02-saldo-de-ferias-de-outra-pessoa.md)
-- ADR da correção: a registrar
+- ADR da correção: [0001](../adr/0001-escopo-e-politica-do-cache-de-respostas.md)
 - Itens da suíte: `inc02-saldo-de-cada-um`, `inc02-saldo-com-outras-palavras`, `inc02-saldo-alterado-no-rh`
 
 ## Reprodução na versão recebida
@@ -28,7 +28,7 @@ São dois defeitos com a mesma origem: a resposta de uma pessoa é servida a out
 
 ## Causa
 
-[`app/assistant/main.py`](../../app/assistant/main.py) da tag `v1-baseline`, função `ask`. Os caches são consultados antes de a aplicação saber se a pergunta é pessoal:
+[`app/assistant/main.py`](https://github.com/diegonogueira/desafio-arquitetura-era-ia-2/blob/v1-baseline/app/assistant/main.py) da tag `v1-baseline`, função `ask`. Os caches são consultados antes de a aplicação saber se a pergunta é pessoal:
 
 ```python
 cached = cache.get_exact(question)
@@ -48,3 +48,7 @@ cache.put_semantic(question, embedding, response)
 ```
 
 Uma resposta feita com dados do hr-fake só é verdade para quem perguntou e naquele momento. Ela não é reaproveitável.
+
+## Correção
+
+Uma pergunta pessoal não lê nem grava nenhum dos dois caches: ela sempre busca o cadastro no hr-fake e chama o modelo.

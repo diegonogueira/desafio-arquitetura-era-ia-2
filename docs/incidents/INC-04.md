@@ -1,7 +1,7 @@
 # INC-04: o custo com IA mais que triplicou, sem nenhum erro
 
 - Relato: [incidents/INC-04](../../incidents/INC-04-custo-sem-erro.md)
-- ADR da correção: a registrar
+- ADR da correção: [0003](../adr/0003-prefixo-estavel-no-prompt.md)
 - Itens da suíte: `inc04-prefixo-reaproveitado`; em development, `dev-mensagens-e-data-no-trace`
 
 ## Reprodução na versão recebida
@@ -27,7 +27,7 @@ Cerca de 1.500 tokens das duas entradas são o mesmo manual de instruções, e n
 
 ## Causa
 
-O `app/CHANGELOG.md` de 12/08, o dia em que o custo subiu, diz que o assistente "passa a receber a data e a hora atuais **no início** das instruções". Está em [`app/assistant/prompt.py`](../../app/assistant/prompt.py) da tag `v1-baseline`:
+O `app/CHANGELOG.md` de 12/08, o dia em que o custo subiu, diz que o assistente "passa a receber a data e a hora atuais **no início** das instruções". Está em [`app/assistant/prompt.py`](https://github.com/diegonogueira/desafio-arquitetura-era-ia-2/blob/v1-baseline/app/assistant/prompt.py) da tag `v1-baseline`:
 
 ```python
 def system_prompt() -> str:
@@ -36,3 +36,7 @@ def system_prompt() -> str:
 ```
 
 O cache de prompt do provider é por prefixo. A hora, com microssegundos, está nos primeiros caracteres da entrada: cada chamada começa diferente da anterior, e tudo o que vem depois é cobrado a preço cheio.
+
+## Correção
+
+O system prompt voltou a ser constante, e a data e a hora vão na mensagem do usuário. Na mesma medição, a segunda chamada passou a ter 1.408 `cached_tokens` e a custar US$ 0,0012.
